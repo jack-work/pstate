@@ -1,0 +1,4 @@
+pstate
+pstate.exe
+*.test
+.coverage.out
