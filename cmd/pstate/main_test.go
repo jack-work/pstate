@@ -43,6 +43,10 @@ func TestCLIUsageAndHelpStreams(t *testing.T) {
 		t.Fatalf("help code/out/err=%d/%q/%q", code, out.String(), errOut.String())
 	}
 	r, out, errOut = testRuntime("")
+	r.userConfigDir = func() (string, error) {
+		t.Fatal("unknown command touched the state store")
+		return "", nil
+	}
 	if code := execute([]string{"bogus"}, r); code != 2 || out.Len() != 0 || !strings.Contains(errOut.String(), "unknown command") {
 		t.Fatalf("usage code/out/err=%d/%q/%q", code, out.String(), errOut.String())
 	}

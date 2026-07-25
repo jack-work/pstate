@@ -113,6 +113,16 @@ func run(args []string, r runtime) error {
 	if len(remaining) == 0 {
 		return usageError{"command is required"}
 	}
+	command, commandArgs := remaining[0], remaining[1:]
+	if command == "help" {
+		_, err := fmt.Fprint(r.stdout, helpText)
+		return err
+	}
+	switch command {
+	case "get", "set", "delete", "query", "apply", "stats":
+	default:
+		return usageError{fmt.Sprintf("unknown command %q", command)}
+	}
 	if file == "" {
 		file = r.getenv("PSTATE_FILE")
 	}
@@ -127,7 +137,6 @@ func run(args []string, r runtime) error {
 	if err != nil {
 		return err
 	}
-	command, commandArgs := remaining[0], remaining[1:]
 	switch command {
 	case "get":
 		return get(store, commandArgs, r)
@@ -141,11 +150,8 @@ func run(args []string, r runtime) error {
 		return apply(store, commandArgs, r)
 	case "stats":
 		return stats(store, commandArgs, r)
-	case "help":
-		_, err := fmt.Fprint(r.stdout, helpText)
-		return err
 	default:
-		return usageError{fmt.Sprintf("unknown command %q", command)}
+		panic("unreachable validated command")
 	}
 }
 
