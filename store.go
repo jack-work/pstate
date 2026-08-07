@@ -114,7 +114,9 @@ func (s *Store) withLock(action func() error) error {
 }
 
 func readSnapshot(path string) (Snapshot, error) {
-	data, err := os.ReadFile(path)
+	// readShared, never os.ReadFile: on Windows a reader that does not grant FILE_SHARE_DELETE can
+	// fail a concurrent atomic replace. See read_windows.go.
+	data, err := readShared(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return Snapshot{}, nil
